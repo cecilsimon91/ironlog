@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0a0f">
+<title>IRONLOG</title>
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiSVJPTkxPRyIsInNob3J0X25hbWUiOiJJUk9OTE9HIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzBhMGEwZiIsInRoZW1lX2NvbG9yIjoiIzBhMGEwZiJ9">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Barlow Condensed','Helvetica Neue','Arial Narrow',sans-serif;background:#0a0a0f;color:#eee;min-height:100vh;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+::-webkit-scrollbar{display:none}
+.nav{display:flex;background:#111118;border-bottom:1px solid #222;position:sticky;top:0;z-index:10}
+.nav-btn{flex:1;background:none;border:none;border-bottom:2px solid transparent;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#666;font-weight:600;text-transform:uppercase;font-size:9px;letter-spacing:1px}
+.nav-btn.active{color:#FF851B;border-bottom-color:#FF851B}
+.nav-btn span.icon{font-size:18px}
+.hero{padding:32px 20px 20px;text-align:center;background:linear-gradient(160deg,#0a0a0f 40%,#1a0a00)}
+.hero h1{font-size:42px;font-weight:900;letter-spacing:8px;color:#fff}
+.hero h1 span{color:#FF851B}
+.hero p{font-size:12px;letter-spacing:3px;color:#666;text-transform:uppercase;margin-top:4px}
+.page{padding:16px 16px 30px}
+.page-title{font-size:22px;font-weight:800;margin:0 0 16px;letter-spacing:1px}
+.sec-title{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#555;margin:18px 0 10px;font-weight:600}
+.week-row{display:flex;gap:4px;overflow-x:auto}
+.day-card{flex:1 0 0;min-width:62px;border-radius:10px;padding:10px 4px;text-align:center;border:2px solid transparent}
+.day-card.today{border-color:#FF851B}
+.day-card.done{background:rgba(46,204,64,0.12)}
+.day-card.active{background:rgba(255,255,255,0.05);cursor:pointer}
+.day-lbl{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#666}
+.day-card.today .day-lbl{color:#FF851B}
+.day-emoji{font-size:18px;margin:6px 0 3px}
+.day-type{font-size:8px;color:#888;font-weight:500;line-height:1.2}
+.q-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q-card{background:rgba(255,255,255,0.04);border:none;border-radius:12px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#eee}
+.q-card .name{font-size:12px;font-weight:700;letter-spacing:0.5px;text-align:center}
+.q-card .meta{font-size:9px;color:#777}
+.note-card{background:rgba(255,255,255,0.03);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.note-item{font-size:12px;color:#bbb;line-height:1.4}
+.tip-card{display:flex;gap:12px;background:rgba(255,133,27,0.08);border-radius:12px;padding:14px 16px;border:1px solid rgba(255,133,27,0.12);align-items:flex-start}
+.tip-text{font-size:12px;color:#ccc;line-height:1.4}
+/* Water */
+.water-card{background:rgba(0,116,217,0.06);border-radius:12px;padding:14px 16px;border:1px solid rgba(0,116,217,0.12);margin-bottom:16px}
+.water-title{font-size:14px;font-weight:700}
+.water-sub{font-size:11px;color:#888;margin-top:2px}
+.water-btn{background:rgba(255,255,255,0.08);border:none;color:#ccc;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600}
+.water-bar{height:4px;background:rgba(255,255,255,0.08);border-radius:2px;margin-top:10px;overflow:hidden}
+.water-bar-fill{height:100%;background:#0074D9;border-radius:2px;transition:width 0.3s}
+.water-dots{display:flex;gap:4px;margin-top:8px}
+.water-dot{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,0.08);transition:background 0.2s}
+.water-dot.filled{background:#0074D9}
+.bottle-row{display:flex;gap:6px;margin-top:10px}
+.bottle-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(0,116,217,0.15);border:none;border-radius:8px;padding:8px 4px;color:#ccc}
+.bottle-btn span.bi{font-size:16px}
+.bottle-btn span.bl{font-size:10px;font-weight:700}
+.water-log{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.water-log-item{font-size:9px;color:#666;background:rgba(255,255,255,0.04);padding:3px 8px;border-radius:4px}
+/* Weight */
+.weight-card{background:rgba(255,255,255,0.03);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.weight-title{font-size:14px;font-weight:700}
+.weight-sub{font-size:11px;color:#888;margin-top:2px}
+.weight-bar-outer{height:8px;background:rgba(255,255,255,0.08);border-radius:4px;margin-top:12px;overflow:hidden;position:relative}
+.weight-bar-inner{height:100%;background:linear-gradient(90deg,#FF851B,#2ECC40);border-radius:4px;transition:width 0.4s}
+.weight-chart{display:flex;gap:4px;align-items:flex-end;height:80px;margin-top:12px;overflow-x:auto}
+.weight-col{display:flex;flex-direction:column;align-items:center;min-width:36px;flex:0 0 auto}
+.weight-val{font-size:9px;font-weight:700;color:#ccc;margin-bottom:2px}
+.weight-bar2{width:20px;border-radius:4px;min-height:4px;transition:height 0.3s}
+.weight-date{font-size:7px;color:#666;margin-top:2px}
+.weight-input{display:flex;gap:8px;margin-top:12px}
+.weight-input input{flex:1;background:rgba(255,255,255,0.06);border:1px solid #333;border-radius:8px;padding:8px 12px;color:#eee;font-size:13px;outline:none}
+.weight-input button{background:#FF851B;border:none;border-radius:8px;padding:8px 16px;color:#000;font-weight:700;font-size:12px}
+/* Workout */
+.wo-head{display:flex;align-items:center;gap:10px;padding:16px 16px 6px;flex-wrap:wrap}
+.back-btn{background:rgba(255,255,255,0.08);border:none;color:#ccc;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600}
+.wo-title{margin:0;font-size:18px;font-weight:800;letter-spacing:1px}
+.wo-sub{font-size:10px;color:#777;margin-top:2px}
+.prog-outer{height:3px;background:rgba(255,255,255,0.08);margin:8px 16px;border-radius:2px;overflow:hidden}
+.prog-inner{height:100%;border-radius:2px;transition:width 0.4s}
+.ex-list{padding:0 16px;display:flex;flex-direction:column;gap:8px}
+.ex-card{background:rgba(255,255,255,0.04);border-radius:12px;padding:12px 14px;transition:opacity 0.2s}
+.ex-head{display:flex;align-items:center;gap:8px}
+.ex-num{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#888;flex-shrink:0}
+.ex-name{font-size:14px;font-weight:700}
+.ex-muscle{font-size:9px;color:#666}
+.chk{width:26px;height:26px;border-radius:7px;border:2px solid #555;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.chk.done{background:#2ECC40;border-color:#2ECC40}
+.ex-note{font-size:10px;color:#FF851B;margin-top:6px;padding:5px 8px;background:rgba(255,133,27,0.08);border-radius:6px;line-height:1.3}
+.ex-details{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.chip{display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,0.06);border-radius:8px;padding:5px 12px;min-width:48px}
+.chip-l{font-size:7px;color:#666;text-transform:uppercase;letter-spacing:1px}
+.chip-v{font-size:14px;font-weight:700;margin-top:1px}
+.vid-link{text-decoration:none;font-size:12px}
+.sep{display:flex;align-items:center;gap:10px;padding:6px 0}
+.sep-line{flex:1;height:1px;background:rgba(255,133,27,0.3)}
+.sep-text{font-size:11px;font-weight:800;letter-spacing:2px;color:#FF851B}
+.finish-btn{display:block;margin:20px auto;padding:14px 36px;border:none;border-radius:12px;color:#fff;font-size:16px;font-weight:800;letter-spacing:2px}
+.sw{display:flex;align-items:center;gap:6px;margin-left:auto}
+.sw-time{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;color:#FF851B;min-width:44px}
+.sw-btn{width:28px;height:28px;border-radius:50%;border:none;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
+.timer-btn{background:rgba(255,255,255,0.08);border:none;color:#ccc;padding:6px 10px;border-radius:7px;font-size:10px;font-weight:600}
+.timer-row{display:flex;align-items:center;gap:6px;flex:1}
+.timer-bar{flex:1;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden}
+.timer-fill{height:100%;border-radius:2px;transition:width 0.3s}
+.timer-text{font-size:12px;font-weight:700;min-width:32px;text-align:center}
+.skip-btn{background:transparent;border:1px solid #444;color:#888;padding:2px 7px;border-radius:5px;font-size:9px}
+/* Nutrition */
+.nutr-targets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.nutr-card{background:rgba(255,133,27,0.06);border-radius:12px;padding:14px;text-align:center;border:1px solid rgba(255,133,27,0.1)}
+.nutr-label{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:1px}
+.nutr-big{font-size:22px;font-weight:800;color:#FF851B;margin:4px 0}
+.nutr-prot{font-size:11px;color:#aaa}
+.nutr-tip{font-size:12px;color:#bbb;background:rgba(255,255,255,0.03);border-radius:10px;padding:12px 14px;line-height:1.5;margin-bottom:16px}
+.meal-row{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.meal-name{font-size:13px;font-weight:600}
+.meal-tag{font-size:9px;color:#666;margin-top:1px}
+.meal-macros{display:flex;flex-direction:column;align-items:flex-end;font-size:11px;color:#aaa;gap:1px}
+.meal-prot{color:#FF851B}
+/* Setup */
+.setup-card{background:rgba(255,255,255,0.03);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.setup-step{font-size:12px;color:#bbb;line-height:1.4;display:flex;gap:8px;align-items:flex-start}
+.setup-num{background:#FF851B;color:#000;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0}
+.setup-routine{background:rgba(255,255,255,0.03);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.setup-routine-name{font-size:14px;font-weight:700;margin-bottom:6px}
+.setup-ex{font-size:11px;color:#999;padding:2px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect} = React;
+
+const VID = {
+  "Incline DB Press":"https://www.instagram.com/reel/DG7t2D2BlDg/",
+  "Cable Face Pulls":"https://www.instagram.com/reel/DVJlM4WgFqD/",
+  "Flat DB Press":"https://www.instagram.com/reel/DG7t2D2BlDg/",
+  "Lateral Raises":"https://www.instagram.com/reel/CyTnnmERp3N/",
+  "Cable Pushdowns":"https://www.instagram.com/reel/CyTnnmERp3N/",
+  "Dead Bugs":"https://www.instagram.com/reel/DJ4kK-Bp1ph/",
+  "Plank Hold":"https://www.instagram.com/reel/DSI6ZytAD7D/",
+  "Lat Pulldown":"https://www.instagram.com/reel/DGrZkarACU0/",
+  "Seated Cable Row":"https://www.instagram.com/reel/DVJlM4WgFqD/",
+  "Single Arm DB Row":"https://www.instagram.com/reel/DJjsl9xOIwB/",
+  "Cable Bicep Curls":"https://www.instagram.com/reel/CyTnnmERp3N/",
+  "Band Pull-Aparts":"https://www.instagram.com/reel/C-4d2eTsivs/",
+  "Bird Dogs":"https://www.instagram.com/reel/DGrZkarACU0/",
+  "Pallof Press":"https://www.instagram.com/reel/DI1i_5eR6Xv/",
+  "Leg Press":"https://www.instagram.com/reel/DPOxb-UgtDI/",
+  "Romanian Deadlift (DB)":"https://www.instagram.com/reel/DJjsl9xOIwB/",
+  "Hip Thrust":"https://www.instagram.com/reel/DR7gK3ijy_K/",
+  "Leg Curl Machine":"https://www.instagram.com/reel/DR7gK3ijy_K/",
+  "Leg Extension Machine":"https://www.instagram.com/reel/DPOxb-UgtDI/",
+  "Standing Calf Raises":"https://www.instagram.com/reel/DPOxb-UgtDI/",
+  "McGill Curl-Up":"https://www.instagram.com/reel/DO40rSDEtiq/",
+  "Glute Bridge March":"https://www.instagram.com/reel/DSI6ZytAD7D/",
+  "Goblet Squat (to box)":"https://www.instagram.com/reel/DPOxb-UgtDI/",
+  "DB Push Press":"https://www.instagram.com/reel/DG7t2D2BlDg/",
+  "Cable Row (standing)":"https://www.instagram.com/reel/DVJlM4WgFqD/",
+  "DB Step-Ups (low box)":"https://www.instagram.com/reel/DPOxb-UgtDI/",
+  "Push-Ups":"https://www.instagram.com/reel/DSI6ZytAD7D/",
+  "Farmers Carry":"https://www.instagram.com/reel/DHQlZFNJPA-/",
+};
+
+const WORKOUTS = {
+  upper_push:{name:"Upper Push + Core",emoji:"💪",color:"#FF4136",duration:"~35 min",focus:"Chest, Shoulders, Triceps, Core",exercises:[
+    {name:"Incline DB Press",sets:4,reps:"10-12",rest:60,muscle:"Upper Chest",note:"Superset with next"},
+    {name:"Cable Face Pulls",sets:4,reps:"15",rest:45,muscle:"Rear Delts",note:""},
+    {name:"Flat DB Press",sets:3,reps:"10-12",rest:60,muscle:"Chest",note:"Superset with next"},
+    {name:"Lateral Raises",sets:3,reps:"12-15",rest:45,muscle:"Side Delts",note:""},
+    {name:"Cable Pushdowns",sets:3,reps:"12-15",rest:45,muscle:"Triceps",note:"Superset with next"},
+    {name:"Dead Bugs",sets:3,reps:"10 each",rest:30,muscle:"Core / Back",note:"Press lower back into floor"},
+    {name:"Plank Hold",sets:2,reps:"30-45s",rest:30,muscle:"Core",note:"Brace hard"},
+  ]},
+  upper_pull:{name:"Upper Pull + Core",emoji:"🏋️",color:"#0074D9",duration:"~35 min",focus:"Back, Biceps, Core Stability",exercises:[
+    {name:"Lat Pulldown",sets:4,reps:"10-12",rest:60,muscle:"Lats",note:"Full stretch at top"},
+    {name:"Seated Cable Row",sets:4,reps:"10-12",rest:60,muscle:"Mid Back",note:"Keep back neutral"},
+    {name:"Single Arm DB Row",sets:3,reps:"10-12 ea",rest:45,muscle:"Lats",note:"Brace core, no twisting"},
+    {name:"Cable Bicep Curls",sets:3,reps:"12-15",rest:45,muscle:"Biceps",note:"Superset with next"},
+    {name:"Band Pull-Aparts",sets:3,reps:"15-20",rest:30,muscle:"Rear Delts",note:""},
+    {name:"Bird Dogs",sets:3,reps:"8 each",rest:30,muscle:"Lower Back",note:"Hold top 2 sec"},
+    {name:"Pallof Press",sets:3,reps:"10 each",rest:30,muscle:"Anti-rotation",note:"Resist the twist"},
+  ]},
+  lower_full:{name:"Lower + Conditioning",emoji:"🦵",color:"#2ECC40",duration:"~55 min",focus:"Legs, Glutes, Core, Cardio",exercises:[
+    {name:"Leg Press",sets:4,reps:"10-12",rest:75,muscle:"Quads/Glutes",note:"Feet high & wide for glutes"},
+    {name:"Romanian Deadlift (DB)",sets:4,reps:"10-12",rest:75,muscle:"Hamstrings",note:"Hinge at hips, slight knee bend"},
+    {name:"Hip Thrust",sets:3,reps:"12-15",rest:60,muscle:"Glutes",note:"Pause & squeeze at top"},
+    {name:"Leg Curl Machine",sets:3,reps:"12-15",rest:45,muscle:"Hamstrings",note:"Superset with next"},
+    {name:"Leg Extension Machine",sets:3,reps:"12-15",rest:45,muscle:"Quads",note:"Don't lock out hard"},
+    {name:"Standing Calf Raises",sets:3,reps:"15-20",rest:30,muscle:"Calves",note:""},
+    {name:"McGill Curl-Up",sets:3,reps:"8 each",rest:30,muscle:"Core/Back",note:"Hands under lower back"},
+    {name:"Glute Bridge March",sets:3,reps:"10 each",rest:30,muscle:"Glutes/Core",note:""},
+    {name:"---FINISHER---",sets:0,reps:"",rest:0,muscle:"",note:""},
+    {name:"Bike Intervals",sets:6,reps:"30s on/30s off",rest:0,muscle:"Cardio",note:"Log in Google Fit"},
+  ]},
+  full_body:{name:"Full Body Circuit",emoji:"🔥",color:"#FF851B",duration:"~35 min",focus:"Total Body Fat Burn + Core",exercises:[
+    {name:"Goblet Squat (to box)",sets:3,reps:"12",rest:30,muscle:"Quads/Glutes",note:"Sit to bench, control depth"},
+    {name:"DB Push Press",sets:3,reps:"10",rest:30,muscle:"Shoulders",note:"Use leg drive"},
+    {name:"Cable Row (standing)",sets:3,reps:"12",rest:30,muscle:"Back",note:"Core braced"},
+    {name:"DB Step-Ups (low box)",sets:3,reps:"10 each",rest:30,muscle:"Legs",note:"Low box ~20cm, heel drive"},
+    {name:"Push-Ups",sets:3,reps:"12-15",rest:30,muscle:"Chest/Core",note:""},
+    {name:"Farmers Carry",sets:3,reps:"30-40m",rest:45,muscle:"Everything",note:"Heavy — great for back"},
+    {name:"Dead Bugs",sets:2,reps:"10 each",rest:20,muscle:"Core/Back",note:""},
+    {name:"---FINISHER---",sets:0,reps:"",rest:0,muscle:"",note:""},
+    {name:"Rower or Bike",sets:1,reps:"5 min easy",rest:0,muscle:"Cooldown",note:"Log in Google Fit"},
+  ]},
+  sunday_light:{name:"Light Active Recovery",emoji:"🌿",color:"#B10DC9",duration:"~20 min",focus:"Mobility, Core, Light Cardio",exercises:[
+    {name:"Bird Dogs",sets:2,reps:"8 each",rest:20,muscle:"Lower Back",note:"Slow & controlled"},
+    {name:"Dead Bugs",sets:2,reps:"8 each",rest:20,muscle:"Core",note:""},
+    {name:"Glute Bridge March",sets:2,reps:"8 each",rest:20,muscle:"Glutes",note:""},
+    {name:"Pallof Press",sets:2,reps:"8 each",rest:20,muscle:"Core",note:""},
+    {name:"Farmers Carry",sets:2,reps:"30m",rest:30,muscle:"Everything",note:"Moderate weight"},
+    {name:"---FINISHER---",sets:0,reps:"",rest:0,muscle:"",note:""},
+    {name:"Rower or Bike",sets:1,reps:"10 min easy",rest:0,muscle:"Light Cardio",note:"Log in Google Fit"},
+  ]},
+};
+
+const WEEK_PLAN = [
+  {day:"Mon",type:"upper_push",active:true},
+  {day:"Tue",type:"upper_pull",active:true},
+  {day:"Wed",type:null,active:false,label:"Rest / Walk"},
+  {day:"Thu",type:null,active:false,label:"Rest / Walk"},
+  {day:"Fri",type:"full_body",active:true},
+  {day:"Sat",type:"lower_full",active:true},
+  {day:"Sun",type:"sunday_light",active:true,optional:true},
+];
+
+const MEALS = {
+  quick:[
+    {name:"Greek Yoghurt + Berries + Granola",cal:350,protein:25,tag:"Breakfast"},
+    {name:"Scrambled Eggs (3) on Toast + Avo",cal:420,protein:28,tag:"Breakfast"},
+    {name:"Protein Shake + Banana",cal:280,protein:35,tag:"Snack"},
+    {name:"Tuna + Rice Crackers + Cucumber",cal:250,protein:30,tag:"Snack"},
+    {name:"Chicken Wrap + Salad + Hummus",cal:450,protein:38,tag:"Lunch"},
+    {name:"Steak + Sweet Potato + Greens",cal:520,protein:42,tag:"Dinner"},
+    {name:"Salmon + Rice + Broccoli",cal:480,protein:38,tag:"Dinner"},
+    {name:"Stir Fry (Chicken/Beef) + Noodles",cal:500,protein:35,tag:"Dinner"},
+    {name:"Cottage Cheese + Honey + Almonds",cal:220,protein:22,tag:"Snack"},
+    {name:"Oats + Protein Powder + PB",cal:400,protein:32,tag:"Breakfast"},
+  ],
+  prep:[
+    {name:"Chicken Burrito Bowls (x5)",cal:480,protein:40,tag:"Lunch Prep"},
+    {name:"Slow Cooker Beef Chilli (x6)",cal:420,protein:35,tag:"Dinner Prep"},
+    {name:"Turkey Meatballs + Pasta Sauce (x5)",cal:450,protein:38,tag:"Dinner Prep"},
+    {name:"Overnight Oats Jars (x5)",cal:380,protein:28,tag:"Breakfast Prep"},
+    {name:"Egg Muffins (x12)",cal:150,protein:12,tag:"Snack Prep"},
+    {name:"Marinated Chicken Thighs (x8)",cal:350,protein:35,tag:"Protein Prep"},
+  ],
+};
+
+const BOTTLES = [{ml:250,label:"250ml",icon:"🥤"},{ml:500,label:"500ml",icon:"🧴"},{ml:600,label:"600ml",icon:"🍶"},{ml:750,label:"750ml",icon:"🫗"},{ml:1000,label:"1L",icon:"🏺"}];
+
+const HEVY_GUIDE = ["Open Hevy → Routines → + New Routine","Name it (e.g. 'Upper Push + Core')","Add exercises — search by name","Set the sets/reps to match","Save → Repeat for each routine (4 total)","Free plan allows 4 routines — perfect","When training: Routines → Start → Log weights"];
+
+const fmt = s => {const m=Math.floor(s/60);return `${m}:${(s%60).toString().padStart(2,"0")}`};
+const dayIdx = () => {const d=new Date().getDay();return d===0?6:d-1};
+const dk = () => new Date().toISOString().slice(0,10);
+const ld = (k,d) => {try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}};
+const sv = (k,v) => localStorage.setItem(k,JSON.stringify(v));
+
+function RestTimer({duration}) {
+  const [rem,setRem]=useState(duration);
+  const [on,setOn]=useState(false);
+  useEffect(()=>{
+    if(!on||rem<=0)return;
+    const t=setInterval(()=>setRem(r=>{if(r<=1){clearInterval(t);setOn(false);return 0}return r-1}),1000);
+    return ()=>clearInterval(t);
+  },[on,rem]);
+  if(duration===0)return null;
+  if(!on&&rem===duration)return <button className="timer-btn" onClick={()=>setOn(true)}>⏱ {duration}s</button>;
+  const pct=((duration-rem)/duration)*100;
+  return(
+    <div className="timer-row">
+      <div className="timer-bar"><div className="timer-fill" style={{width:`${pct}%`,background:rem<=5?"#FF4136":"#2ECC40"}}/></div>
+      <span className="timer-text">{rem===0?"GO!":fmt(rem)}</span>
+      {rem>0&&<button className="skip-btn" onClick={()=>{setRem(0);setOn(false)}}>Skip</button>}
+    </div>
+  );
+}
+
+function Stopwatch() {
+  const [e,setE]=useState(0);const [r,setR]=useState(true);
+  useEffect(()=>{if(!r)return;const t=setInterval(()=>setE(x=>x+1),1000);return()=>clearInterval(t)},[r]);
+  return(
+    <div className="sw">
+      <span className="sw-time">{fmt(e)}</span>
+      <button className="sw-btn" style={{background:r?"rgba(255,65,54,0.3)":"rgba(46,204,64,0.3)"}} onClick={()=>setR(!r)}>{r?"⏸":"▶"}</button>
+    </div>
+  );
+}
+
+function WaterTracker({isTraining}) {
+  const [totalMl,setTotalMl]=useState(()=>ld(`water_ml_${dk()}`,0));
+  const [log,setLog]=useState(()=>ld(`water_log_${dk()}`,[]));
+  const targetMl=isTraining?3000:2500;
+  const addWater=(ml)=>{const t=totalMl+ml;const l=[...log,{ml,time:new Date().toLocaleTimeString("en-AU",{hour:"2-digit",minute:"2-digit"})}];setTotalMl(t);setLog(l);sv(`water_ml_${dk()}`,t);sv(`water_log_${dk()}`,l)};
+  const undo=()=>{if(!log.length)return;const last=log[log.length-1];const t=Math.max(0,totalMl-last.ml);const l=log.slice(0,-1);setTotalMl(t);setLog(l);sv(`water_ml_${dk()}`,t);sv(`water_log_${dk()}`,l)};
+  const pct=Math.min((totalMl/targetMl)*100,100);
+  const segs=12;const filled=Math.round((totalMl/targetMl)*segs);
+  return(
+    <div className="water-card">
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+        <div><div className="water-title">💧 Water</div><div className="water-sub">{(totalMl/1000).toFixed(1)}L / {(targetMl/1000).toFixed(1)}L {isTraining?"(training)":"(rest)"} {pct>=100?"✅":""}</div></div>
+        {log.length>0&&<button className="water-btn" onClick={undo}>↩ Undo</button>}
+      </div>
+      <div className="water-bar"><div className="water-bar-fill" style={{width:`${pct}%`}}/></div>
+      <div className="water-dots">{Array.from({length:segs},(_,i)=><div key={i} className={`water-dot ${i<filled?"filled":""}`}/>)}</div>
+      <div className="bottle-row">{BOTTLES.map(b=><button key={b.ml} className="bottle-btn" onClick={()=>addWater(b.ml)}><span className="bi">{b.icon}</span><span className="bl">{b.label}</span></button>)}</div>
+      {log.length>0&&<div className="water-log">{log.slice(-5).reverse().map((e,i)=><span key={i} className="water-log-item">{e.ml}ml @ {e.time}</span>)}</div>}
+    </div>
+  );
+}
+
+function WeightTracker() {
+  const [entries,setEntries]=useState(()=>ld("weight_entries",[{date:"Start",kg:76}]));
+  const [input,setInput]=useState("");
+  const add=()=>{const kg=parseFloat(input);if(isNaN(kg)||kg<40||kg>200)return;const u=[...entries,{date:new Date().toLocaleDateString("en-AU",{day:"numeric",month:"short"}),kg}];setEntries(u);sv("weight_entries",u);setInput("")};
+  const latest=entries[entries.length-1].kg;const lost=(76-latest).toFixed(1);const rem2=(latest-68).toFixed(1);const pct=Math.min(((76-latest)/8)*100,100);
+  return(
+    <div className="weight-card">
+      <div className="weight-title">⚖️ Weight Progress</div>
+      <div className="weight-sub">{latest}kg → 68kg · {lost>0?`${lost}kg lost`:"Starting"} · {rem2>0?`${rem2}kg to go`:"🎉 Goal!"}</div>
+      <div className="weight-bar-outer"><div className="weight-bar-inner" style={{width:`${Math.max(pct,2)}%`}}/></div>
+      <div className="weight-chart">
+        {entries.map((e,i)=>{const h=Math.max(((e.kg-65)/15)*100,5);return(
+          <div key={i} className="weight-col"><div className="weight-val">{e.kg}</div><div className="weight-bar2" style={{height:`${h}%`,background:e.kg<=68?"#2ECC40":e.kg<76?"#FF851B":"#FF4136"}}/><div className="weight-date">{e.date}</div></div>
+        )})}
+      </div>
+      <div className="weight-input"><input type="number" step="0.1" placeholder="Log weight (kg)" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&add()}/><button onClick={add}>Log</button></div>
+    </div>
+  );
+}
+
+function Nav({tab,setTab}) {
+  const tabs=[{id:"home",icon:"🏠",label:"Home"},{id:"nutrition",icon:"🍽️",label:"Nutrition"},{id:"progress",icon:"📊",label:"Progress"},{id:"setup",icon:"⚙️",label:"Setup"}];
+  return(<div className="nav">{tabs.map(t=><button key={t.id} className={`nav-btn ${tab===t.id?"active":""}`} onClick={()=>setTab(t.id)}><span className="icon">{t.icon}</span>{t.label}</button>)}</div>);
+}
+
+function App() {
+  const [tab,setTab]=useState("home");
+  const [activeWO,setActiveWO]=useState(null);
+  const [done,setDone]=useState({});
+  const [weekLog,setWeekLog]=useState(()=>ld("week_log",{}));
+  const di=dayIdx();
+  const startWO=(type)=>{setActiveWO(type);setDone({});setTab("workout")};
+  const toggle=(i)=>setDone(p=>({...p,[i]:!p[i]}));
+  const finishWO=()=>{const d=WEEK_PLAN[di]?.day||"Today";const u={...weekLog,[d]:activeWO};setWeekLog(u);sv("week_log",u);setActiveWO(null);setTab("home")};
+  const wo=activeWO?WORKOUTS[activeWO]:null;
+  const real=wo?.exercises.filter(e=>!e.name.startsWith("---"))||[];
+  const doneCount=Object.values(done).filter(Boolean).length;
+  const total=real.length;
+  const isTraining=WEEK_PLAN[di]?.active;
+
+  if(tab==="workout"&&wo){
+    let num=0;
+    return(<div>
+      <div className="wo-head">
+        <button className="back-btn" onClick={()=>setTab("home")}>←</button>
+        <div style={{flex:1}}><h2 className="wo-title">{wo.emoji} {wo.name}</h2><div className="wo-sub">{doneCount}/{total} done · {wo.duration} · {wo.focus}</div></div>
+        <Stopwatch/>
+      </div>
+      <div className="prog-outer"><div className="prog-inner" style={{width:`${(doneCount/total)*100}%`,background:wo.color}}/></div>
+      <div className="ex-list">
+        {wo.exercises.map((ex,i)=>{
+          if(ex.name.startsWith("---"))return(<div key={i} className="sep"><div className="sep-line"/><span className="sep-text">🔥 FINISHER</span><div className="sep-line"/></div>);
+          num++;const c=!!done[i];const vid=VID[ex.name];
+          return(<div key={i} className="ex-card" style={{borderLeft:`4px solid ${c?"#2ECC40":wo.color}`,opacity:c?0.5:1}}>
+            <div className="ex-head">
+              <div className="ex-num">{num}</div>
+              <div style={{flex:1}}><div className="ex-name">{c&&"✓ "}{ex.name} {vid&&<a href={vid} target="_blank" rel="noopener noreferrer" className="vid-link">📹</a>}</div><div className="ex-muscle">{ex.muscle}</div></div>
+              <button className={`chk ${c?"done":""}`} onClick={()=>toggle(i)}>{c?"✓":""}</button>
+            </div>
+            {ex.note&&<div className="ex-note">💡 {ex.note}</div>}
+            <div className="ex-details">
+              {ex.sets>0&&<div className="chip"><span className="chip-l">Sets</span><span className="chip-v">{ex.sets}</span></div>}
+              {ex.reps&&<div className="chip"><span className="chip-l">Reps</span><span className="chip-v">{ex.reps}</span></div>}
+              <div style={{flex:1}}><RestTimer key={`${ex.name}-${c}`} duration={ex.rest}/></div>
+            </div>
+          </div>);
+        })}
+      </div>
+      {doneCount===total&&<button className="finish-btn" style={{background:wo.color}} onClick={finishWO}>Complete Workout 🎉</button>}
+    </div>);
+  }
+
+  if(tab==="nutrition")return(<div><Nav tab={tab} setTab={setTab}/><div className="page">
+    <h2 className="page-title">🍽️ Nutrition</h2>
+    <div className="nutr-targets"><div className="nutr-card"><div className="nutr-label">Training Day</div><div className="nutr-big">~2,100 cal</div><div className="nutr-prot">140-150g protein</div></div><div className="nutr-card"><div className="nutr-label">Rest Day</div><div className="nutr-big">~1,900 cal</div><div className="nutr-prot">140-150g protein</div></div></div>
+    <div className="nutr-tip">💡 <strong>Simple rule:</strong> Palm-sized protein every meal (4-5x/day), half plate veg, carbs around training.</div>
+    <h3 className="sec-title">Quick Meals</h3>
+    {MEALS.quick.map((m,i)=><div key={i} className="meal-row"><div style={{flex:1}}><div className="meal-name">{m.name}</div><div className="meal-tag">{m.tag}</div></div><div className="meal-macros"><span>{m.cal} cal</span><span className="meal-prot">{m.protein}g P</span></div></div>)}
+    <h3 className="sec-title" style={{marginTop:24}}>Weekend Meal Prep</h3>
+    {MEALS.prep.map((m,i)=><div key={i} className="meal-row"><div style={{flex:1}}><div className="meal-name">{m.name}</div><div className="meal-tag">{m.tag}</div></div><div className="meal-macros"><span>{m.cal} cal</span><span className="meal-prot">{m.protein}g P</span></div></div>)}
+  </div></div>);
+
+  if(tab==="progress")return(<div><Nav tab={tab} setTab={setTab}/><div className="page"><h2 className="page-title">📊 Progress</h2><WeightTracker/><WaterTracker isTraining={isTraining}/></div></div>);
+
+  if(tab==="setup")return(<div><Nav tab={tab} setTab={setTab}/><div className="page">
+    <h2 className="page-title">⚙️ Setup</h2>
+    <h3 className="sec-title">Copy Routines to Hevy</h3>
+    <div className="setup-card">{HEVY_GUIDE.map((s,i)=><div key={i} className="setup-step"><span className="setup-num">{i+1}</span> {s}</div>)}</div>
+    <h3 className="sec-title" style={{marginTop:20}}>Hevy Routine Reference</h3>
+    {Object.entries(WORKOUTS).filter(([k])=>k!=="sunday_light").map(([key,w])=><div key={key} className="setup-routine" style={{borderLeft:`4px solid ${w.color}`}}><div className="setup-routine-name">{w.emoji} {w.name}</div>{w.exercises.filter(e=>!e.name.startsWith("---")).map((ex,i)=><div key={i} className="setup-ex">{ex.name} — {ex.sets}×{ex.reps} ({ex.rest}s rest)</div>)}</div>)}
+    <h3 className="sec-title" style={{marginTop:20}}>Google Fit Cardio</h3>
+    <div className="setup-card"><div className="setup-step">For bike intervals & rower, tap "Start workout" in Google Fit → select Cycling/Rowing → Stop when done.</div><div className="setup-step">Rest day walks auto-track. Aim 8-10k steps.</div></div>
+    <h3 className="sec-title" style={{marginTop:20}}>Add to Home Screen</h3>
+    <div className="setup-card"><div className="setup-step"><strong>Android:</strong> Chrome → ⋮ menu → "Add to Home screen"</div><div className="setup-step"><strong>iPhone:</strong> Safari → Share → "Add to Home Screen"</div></div>
+  </div></div>);
+
+  const tips=["Keep rest short (30-60s) for elevated heart rate & fat burn.","Don't skip core work — it's building back stability.","Protein: 140-150g/day. Non-negotiable during a cut.","Sleep 7-9 hours. Poor sleep tanks fat loss hormones.","8-10k steps on rest days. Walk with the little one!","5 min bike warmup before every session — knee health.","Track lifts in Hevy — strength retention = muscle retention."];
+  return(<div><Nav tab={tab} setTab={setTab}/>
+    <div className="hero"><h1>IRON<span>LOG</span></h1><p>Cut · 76→68kg · Intermediate</p></div>
+    <div className="page">
+      <WaterTracker isTraining={isTraining}/>
+      <h3 className="sec-title">This Week</h3>
+      <div className="week-row">{WEEK_PLAN.map((d,i)=>{const isTdy=i===di;const isDone=weekLog[d.day];return(
+        <div key={d.day} className={`day-card ${isTdy?"today":""} ${isDone?"done":""} ${d.active?"active":""}`} onClick={()=>d.active&&startWO(d.type)}>
+          <div className="day-lbl">{d.day}</div><div className="day-emoji">{isDone?"✅":d.active?WORKOUTS[d.type].emoji:"😴"}</div>
+          <div className="day-type">{isDone?"Done":d.active?WORKOUTS[d.type].name:d.label}</div>
+          {d.optional&&!isDone&&<div style={{fontSize:8,color:"#666"}}>optional</div>}
+        </div>);})}</div>
+      <h3 className="sec-title">Quick Start</h3>
+      <div className="q-grid">{Object.entries(WORKOUTS).map(([k,w])=><button key={k} className="q-card" style={{borderTop:`3px solid ${w.color}`}} onClick={()=>startWO(k)}><span style={{fontSize:24}}>{w.emoji}</span><span className="name">{w.name}</span><span className="meta">{w.duration}</span></button>)}</div>
+      <h3 className="sec-title">Program Notes</h3>
+      <div className="note-card"><div className="note-item">🎯 Supersets + short rest = fat burn</div><div className="note-item">🦵 Knee-friendly — no barbell squats/deep lunges</div><div className="note-item">🔧 Core/back stability every session</div><div className="note-item">⏱️ Weekdays ~35min · Saturday ~55min</div><div className="note-item">🍼 Sunday optional — dad life comes first</div><div className="note-item">📉 Target: ~300-400 cal deficit → ~0.9kg/month</div></div>
+      <h3 className="sec-title">Today's Tip</h3>
+      <div className="tip-card"><span style={{fontSize:20}}>💡</span><span className="tip-text">{tips[di]}</span></div>
+    </div>
+  </div>);
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<App/>);
+</script>
+</body>
+</html>
